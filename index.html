@@ -3,12 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quick Calculator</title>
+  <title>Pro Calculator</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    :root {
+      --bg: #070b14;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --border: rgba(255,255,255,0.09);
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-2: #10b981;
+      --warn: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      background: #0f172a;
-      color: #f8fafc;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -16,45 +27,82 @@
     }
     .ad-top {
       width: 100%;
-      max-width: 420px;
+      max-width: 460px;
       min-height: 60px;
-      background: #1e293b;
-      border-bottom: 1px solid #334155;
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 6px;
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 20;
     }
-    .calc-wrap { width: 100%; max-width: 420px; padding: 16px; }
+    .app { width: 100%; max-width: 460px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 8px 12px;
+    }
+    .mode-pills { display: flex; gap: 6px; }
+    .pill {
+      background: transparent; color: var(--muted); border: 1px solid transparent;
+      padding: 6px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .pill.active { background: var(--panel-2); color: var(--text); border-color: var(--border); }
+    .icon-btn {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
     .display {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 14px;
-      padding: 16px;
-      text-align: right;
-      margin-bottom: 12px;
+      background: linear-gradient(180deg, rgba(31,41,55,0.75), rgba(17,24,39,0.95));
+      border: 1px solid var(--border); border-radius: 18px; padding: 16px;
+      text-align: right; box-shadow: 0 12px 30px rgba(0,0,0,0.35);
     }
-    .history { font-size: 13px; color: #94a3b8; min-height: 18px; }
-    .current { font-size: 32px; font-weight: 700; word-break: break-all; }
-    .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-    button {
-      height: 60px; border: none; border-radius: 12px; font-size: 20px; font-weight: 600;
-      cursor: pointer; background: #1e293b; color: #f8fafc;
+    .mem-badge { font-size: 11px; color: #60a5fa; text-align: left; min-height: 15px; font-weight: 700; }
+    .expr { font-size: 14px; color: var(--muted); min-height: 20px; overflow-x: auto; white-space: nowrap; }
+    .result { font-size: 36px; font-weight: 700; letter-spacing: -0.5px; word-break: break-all; margin-top: 4px; }
+    .sci-grid {
+      display: none; grid-template-columns: repeat(4, 1fr); gap: 8px;
     }
-    .op { background: #2563eb; }
-    .util { background: #334155; }
-    .equal { background: #10b981; color: #06281e; grid-column: span 2; }
+    .sci-grid.show { display: grid; }
+    .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+    button.key {
+      height: 56px; border: 1px solid var(--border); border-radius: 14px;
+      font-size: 18px; font-weight: 600; cursor: pointer;
+      background: var(--panel); color: var(--text); transition: transform 0.06s ease, background 0.15s ease;
+    }
+    button.key:active { transform: scale(0.96); }
+    .sci-grid button.key { height: 44px; font-size: 14px; background: rgba(31,41,55,0.85); color: #bfdbfe; }
+    .op { background: rgba(59,130,246,0.22) !important; color: #93c5fd !important; border-color: rgba(59,130,246,0.4) !important; }
+    .util { background: var(--panel-2) !important; color: #e5e7eb !important; }
+    .clr { background: rgba(239,68,68,0.18) !important; color: #fca5a5 !important; }
+    .eq { background: var(--accent-2) !important; color: #042f2e !important; font-weight: 800; }
+    .history {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px; display: none; flex-direction: column; gap: 8px; max-height: 210px; overflow-y: auto;
+    }
+    .history.show { display: flex; }
+    .hist-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
+    .hist-item {
+      display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px;
+      background: var(--panel-2); border-radius: 10px; font-size: 13px; cursor: pointer;
+    }
+    .toast {
+      position: fixed; bottom: 18px; background: #10b981; color: #052e16;
+      padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 50;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
 
-  <!-- Top Adsterra Banner Slot -->
+  <!-- Top Adsterra Banner Slot (Replace YOUR_KEY with your real banner code) -->
   <div class="ad-top" id="adsterra-banner">
     <script type="text/javascript">
-      // Replace YOUR_KEY, WIDTH, and HEIGHT with your Adsterra Banner (e.g. 320x50) values
       atOptions = {
         'key' : 'YOUR_KEY',
         'format' : 'iframe',
@@ -66,76 +114,231 @@
     <script type="text/javascript" src="https://www.highperformanceformat.com/YOUR_KEY/invoke.js"></script>
   </div>
 
-  <div class="calc-wrap">
+  <div class="app">
+    <div class="topbar">
+      <div class="mode-pills">
+        <button class="pill active" id="btnStandard" onclick="setMode('standard')">Standard</button>
+        <button class="pill" id="btnSci" onclick="setMode('sci')">Scientific</button>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="icon-btn" onclick="copyResult()">Copy</button>
+        <button class="icon-btn" onclick="toggleHistory()">History</button>
+      </div>
+    </div>
+
     <div class="display">
-      <div class="history" id="history"></div>
-      <div class="current" id="display">0</div>
+      <div class="mem-badge" id="memBadge"></div>
+      <div class="expr" id="expr"></div>
+      <div class="result" id="result">0</div>
+    </div>
+
+    <div class="history" id="historyBox">
+      <div class="hist-head">
+        <span>Recent Calculations</span>
+        <button class="icon-btn" onclick="clearHistory()">Clear</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+
+    <div class="sci-grid" id="sciGrid">
+      <button class="key" onclick="memOp('MC')">MC</button>
+      <button class="key" onclick="memOp('MR')">MR</button>
+      <button class="key" onclick="memOp('M+')">M+</button>
+      <button class="key" onclick="memOp('M-')">M-</button>
+
+      <button class="key" onclick="sciFn('sin')">sin</button>
+      <button class="key" onclick="sciFn('cos')">cos</button>
+      <button class="key" onclick="sciFn('tan')">tan</button>
+      <button class="key" onclick="sciFn('log')">log</button>
+
+      <button class="key" onclick="sciFn('sqrt')">√x</button>
+      <button class="key" onclick="sciFn('sq')">x²</button>
+      <button class="key" onclick="appendVal('Math.PI')">π</button>
+      <button class="key" onclick="appendVal('**')">xʸ</button>
     </div>
 
     <div class="keys">
-      <button class="util" onclick="clearAll()">C</button>
-      <button class="util" onclick="backspace()">DEL</button>
-      <button class="util" onclick="appendOp('%')">%</button>
-      <button class="op" onclick="appendOp('/')">÷</button>
+      <button class="key clr" onclick="clearAll()">AC</button>
+      <button class="key util" onclick="backspace()">⌫</button>
+      <button class="key util" onclick="appendVal('%')">%</button>
+      <button class="key op" onclick="appendVal('/')">÷</button>
 
-      <button onclick="appendNum('7')">7</button>
-      <button onclick="appendNum('8')">8</button>
-      <button onclick="appendNum('9')">9</button>
-      <button class="op" onclick="appendOp('*')">×</button>
+      <button class="key" onclick="appendVal('7')">7</button>
+      <button class="key" onclick="appendVal('8')">8</button>
+      <button class="key" onclick="appendVal('9')">9</button>
+      <button class="key op" onclick="appendVal('*')">×</button>
 
-      <button onclick="appendNum('4')">4</button>
-      <button onclick="appendNum('5')">5</button>
-      <button onclick="appendNum('6')">6</button>
-      <button class="op" onclick="appendOp('-')">−</button>
+      <button class="key" onclick="appendVal('4')">4</button>
+      <button class="key" onclick="appendVal('5')">5</button>
+      <button class="key" onclick="appendVal('6')">6</button>
+      <button class="key op" onclick="appendVal('-')">−</button>
 
-      <button onclick="appendNum('1')">1</button>
-      <button onclick="appendNum('2')">2</button>
-      <button onclick="appendNum('3')">3</button>
-      <button class="op" onclick="appendOp('+')">+</button>
+      <button class="key" onclick="appendVal('1')">1</button>
+      <button class="key" onclick="appendVal('2')">2</button>
+      <button class="key" onclick="appendVal('3')">3</button>
+      <button class="key op" onclick="appendVal('+')">+</button>
 
-      <button onclick="appendNum('0')">0</button>
-      <button onclick="appendNum('.')">.</button>
-      <button class="equal" onclick="calculate()">=</button>
+      <button class="key util" onclick="toggleSign()">±</button>
+      <button class="key" onclick="appendVal('0')">0</button>
+      <button class="key" onclick="appendVal('.')">.</button>
+      <button class="key eq" onclick="calculate()">=</button>
     </div>
   </div>
 
-  <script>
-    let current = "0", previous = "", operator = null;
-    const displayEl = document.getElementById("display");
-    const historyEl = document.getElementById("history");
+  <div class="toast" id="toast">Copied!</div>
 
-    function updateScreen() {
-      displayEl.textContent = current;
-      historyEl.textContent = previous && operator ? `${previous} ${operator}` : "";
+  <script>
+    let expr = "";
+    let memory = 0;
+    let history = JSON.parse(localStorage.getItem("calc_hist") || "[]");
+
+    const exprEl = document.getElementById("expr");
+    const resultEl = document.getElementById("result");
+    const memBadge = document.getElementById("memBadge");
+    const historyBox = document.getElementById("historyBox");
+    const historyList = document.getElementById("historyList");
+    const toast = document.getElementById("toast");
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1300);
     }
-    function appendNum(num) {
-      if (num === "." && current.includes(".")) return;
-      current = (current === "0" && num !== ".") ? num : current + num;
-      updateScreen();
+
+    function setMode(mode) {
+      const isSci = mode === "sci";
+      document.getElementById("sciGrid").classList.toggle("show", isSci);
+      document.getElementById("btnSci").classList.toggle("active", isSci);
+      document.getElementById("btnStandard").classList.toggle("active", !isSci);
     }
-    function appendOp(op) {
-      if (operator !== null) calculate();
-      previous = current; operator = op; current = "0";
-      updateScreen();
+
+    function toggleHistory() {
+      historyBox.classList.toggle("show");
+      renderHistory();
     }
-    function calculate() {
-      if (operator === null || previous === "") return;
-      const a = parseFloat(previous), b = parseFloat(current);
-      let res = 0;
-      if (operator === "+") res = a + b;
-      if (operator === "-") res = a - b;
-      if (operator === "*") res = a * b;
-      if (operator === "/") res = b === 0 ? "Error" : a / b;
-      if (operator === "%") res = (a * b) / 100;
-      current = typeof res === "number" ? String(Number(res.toFixed(8))) : res;
-      operator = null; previous = "";
-      updateScreen();
+
+    function renderHistory() {
+      historyList.innerHTML = history.length
+        ? history.slice().reverse().map(item => `
+            <div class="hist-item" onclick="useHistory('${item.res}')">
+              <span>${item.expr}</span>
+              <strong>= ${item.res}</strong>
+            </div>
+          `).join("")
+        : `<div style="color:#9ca3af;font-size:12px;">No history yet</div>`;
     }
-    function clearAll() { current = "0"; previous = ""; operator = null; updateScreen(); }
+
+    function useHistory(val) {
+      expr = String(val);
+      updateDisplay();
+    }
+
+    function clearHistory() {
+      history = [];
+      localStorage.removeItem("calc_hist");
+      renderHistory();
+    }
+
+    function updateDisplay() {
+      exprEl.textContent = expr.replace(/\*\*/g, "^").replace(/Math\.PI/g, "π");
+      memBadge.textContent = memory !== 0 ? `M = ${memory}` : "";
+    }
+
+    function appendVal(val) {
+      if (resultEl.textContent === "Error") expr = "";
+      expr += val;
+      updateDisplay();
+    }
+
+    function clearAll() {
+      expr = "";
+      resultEl.textContent = "0";
+      updateDisplay();
+    }
+
     function backspace() {
-      current = (current === "Error" || current.length <= 1) ? "0" : current.slice(0, -1);
-      updateScreen();
+      expr = expr.slice(0, -1);
+      updateDisplay();
     }
+
+    function toggleSign() {
+      if (!expr) return;
+      const val = safeEval(expr);
+      if (val !== null) {
+        expr = String(-val);
+        updateDisplay();
+        resultEl.textContent = expr;
+      }
+    }
+
+    function sciFn(fn) {
+      const currentVal = expr ? safeEval(expr) : parseFloat(resultEl.textContent);
+      if (currentVal === null || Number.isNaN(currentVal)) return;
+      let out = 0;
+      if (fn === "sin") out = Math.sin((currentVal * Math.PI) / 180);
+      if (fn === "cos") out = Math.cos((currentVal * Math.PI) / 180);
+      if (fn === "tan") out = Math.tan((currentVal * Math.PI) / 180);
+      if (fn === "log") out = currentVal <= 0 ? NaN : Math.log10(currentVal);
+      if (fn === "sqrt") out = currentVal < 0 ? NaN : Math.sqrt(currentVal);
+      if (fn === "sq") out = currentVal ** 2;
+
+      const formatted = Number.isNaN(out) || !Number.isFinite(out) ? "Error" : String(Number(out.toFixed(8)));
+      resultEl.textContent = formatted;
+      expr = formatted === "Error" ? "" : formatted;
+      updateDisplay();
+    }
+
+    function safeEval(raw) {
+      try {
+        const sanitized = raw.replace(/%/g, "/100");
+        if (!/^[0-9+\-*/().MathPIe\s]+$/.test(sanitized)) return null;
+        const val = Function(`"use strict"; return (${sanitized});`)();
+        return (typeof val === "number" && Number.isFinite(val)) ? val : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function calculate() {
+      if (!expr) return;
+      const val = safeEval(expr);
+      if (val === null) {
+        resultEl.textContent = "Error";
+        return;
+      }
+      const res = String(Number(val.toFixed(8)));
+      const cleanExpr = expr.replace(/\*\*/g, "^").replace(/Math\.PI/g, "π");
+      history.push({ expr: cleanExpr, res });
+      if (history.length > 25) history.shift();
+      localStorage.setItem("calc_hist", JSON.stringify(history));
+      resultEl.textContent = res;
+      expr = res;
+      updateDisplay();
+    }
+
+    function memOp(op) {
+      const cur = parseFloat(resultEl.textContent) || 0;
+      if (op === "MC") memory = 0;
+      if (op === "MR") { expr += String(memory); updateDisplay(); }
+      if (op === "M+") memory += cur;
+      if (op === "M-") memory -= cur;
+      updateDisplay();
+      showToast(op);
+    }
+
+    function copyResult() {
+      navigator.clipboard?.writeText(resultEl.textContent);
+      showToast("Result copied");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (/^[0-9+\-*/().%]$/.test(e.key)) appendVal(e.key);
+      else if (e.key === "Enter" || e.key === "=") { e.preventDefault(); calculate(); }
+      else if (e.key === "Backspace") backspace();
+      else if (e.key === "Escape") clearAll();
+    });
+
+    renderHistory();
   </script>
 </body>
 </html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick Calculator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .ad-top {
+      width: 100%;
+      max-width: 420px;
+      min-height: 60px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .calc-wrap { width: 100%; max-width: 420px; padding: 16px; }
+    .display {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: right;
+      margin-bottom: 12px;
+    }
+    .history { font-size: 13px; color: #94a3b8; min-height: 18px; }
+    .current { font-size: 32px; font-weight: 700; word-break: break-all; }
+    .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    button {
+      height: 60px; border: none; border-radius: 12px; font-size: 20px; font-weight: 600;
+      cursor: pointer; background: #1e293b; color: #f8fafc;
+    }
+    .op { background: #2563eb; }
+    .util { background: #334155; }
+    .equal { background: #10b981; color: #06281e; grid-column: span 2; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Adsterra Banner Slot -->
+  <div class="ad-top" id="adsterra-banner">
+    <script type="text/javascript">
+      // Replace YOUR_KEY, WIDTH, and HEIGHT with your Adsterra Banner (e.g. 320x50) values
+      atOptions = {
+        'key' : 'YOUR_KEY',
+        'format' : 'iframe',
+        'height' : 50,
+        'width' : 320,
+        'params' : {}
+      };
+    </script>
+    <script type="text/javascript" src="https://www.highperformanceformat.com/YOUR_KEY/invoke.js"></script>
+  </div>
+
+  <div class="calc-wrap">
+    <div class="display">
+      <div class="history" id="history"></div>
+      <div class="current" id="display">0</div>
+    </div>
+
+    <div class="keys">
+      <button class="util" onclick="clearAll()">C</button>
+      <button class="util" onclick="backspace()">DEL</button>
+      <button class="util" onclick="appendOp('%')">%</button>
+      <button class="op" onclick="appendOp('/')">÷</button>
+
+      <button onclick="appendNum('7')">7</button>
+      <button onclick="appendNum('8')">8</button>
+      <button onclick="appendNum('9')">9</button>
+      <button class="op" onclick="appendOp('*')">×</button>
+
+      <button onclick="appendNum('4')">4</button>
+      <button onclick="appendNum('5')">5</button>
+      <button onclick="appendNum('6')">6</button>
+      <button class="op" onclick="appendOp('-')">−</button>
+
+      <button onclick="appendNum('1')">1</button>
+      <button onclick="appendNum('2')">2</button>
+      <button onclick="appendNum('3')">3</button>
+      <button class="op" onclick="appendOp('+')">+</button>
+
+      <button onclick="appendNum('0')">0</button>
+      <button onclick="appendNum('.')">.</button>
+      <button class="equal" onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <script>
+    let current = "0", previous = "", operator = null;
+    const displayEl = document.getElementById("display");
+    const historyEl = document.getElementById("history");
+
+    function updateScreen() {
+      displayEl.textContent = current;
+      historyEl.textContent = previous && operator ? `${previous} ${operator}` : "";
+    }
+    function appendNum(num) {
+      if (num === "." && current.includes(".")) return;
+      current = (current === "0" && num !== ".") ? num : current + num;
+      updateScreen();
+    }
+    function appendOp(op) {
+      if (operator !== null) calculate();
+      previous = current; operator = op; current = "0";
+      updateScreen();
+    }
+    function calculate() {
+      if (operator === null || previous === "") return;
+      const a = parseFloat(previous), b = parseFloat(current);
+      let res = 0;
+      if (operator === "+") res = a + b;
+      if (operator === "-") res = a - b;
+      if (operator === "*") res = a * b;
+      if (operator === "/") res = b === 0 ? "Error" : a / b;
+      if (operator === "%") res = (a * b) / 100;
+      current = typeof res === "number" ? String(Number(res.toFixed(8))) : res;
+      operator = null; previous = "";
+      updateScreen();
+    }
+    function clearAll() { current = "0"; previous = ""; operator = null; updateScreen(); }
+    function backspace() {
+      current = (current === "Error" || current.length <= 1) ? "0" : current.slice(0, -1);
+      updateScreen();
+    }
+  </script>
+</body>
+</html>
